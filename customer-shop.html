@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Apni Dhani Bakers — Order Online</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --ink: #1e1916;
+      --muted: #6e6259;
+      --brand: #9a3412;
+      --brand-dark: #7c2d12;
+      --soft: #ffedd5;
+      --ok: #15803d;
+      --line: #e7dfd5;
+      --shadow: 0 8px 20px rgba(30, 25, 22, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 40px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .h-title { font-size: 20px; font-weight: 800; }
+    .h-sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+    .container { max-width: 900px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .p-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fffdfb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .p-img {
+      width: 100%; height: 110px; object-fit: cover;
+      border-radius: 9px; border: 1px solid var(--line); margin-bottom: 6px;
+    }
+    .p-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
+    .p-cat { font-size: 11px; color: var(--muted); }
+    .sizes { display: flex; flex-wrap: wrap; gap: 4px; }
+    .sz-btn {
+      font-size: 11px; padding: 4px 7px; border-radius: 8px;
+      border: 1px solid #d6c2ad; background: #fff; font-weight: 600; cursor: pointer;
+    }
+    .sz-btn.active { background: var(--soft); border-color: var(--brand); color: var(--brand-dark); }
+    .p-foot { display: flex; justify-content: space-between; align-items: center; }
+    .p-price { font-size: 14px; font-weight: 800; color: var(--brand-dark); }
+    .add-btn {
+      background: var(--brand); color: #fff; border: none;
+      border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    input[type="text"] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+      border-radius: 10px; font-size: 14px; background: #fff;
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    .cart-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed var(--line); gap: 8px;
+    }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 8px;
+      border: 1px solid var(--line); background: #f8f5f0; font-weight: 700; cursor: pointer;
+    }
+    .coupon-box {
+      margin-top: 10px; padding: 11px; border-radius: 12px;
+      border: 1.5px dashed #d97706; background: #fffbeb;
+      text-align: center; font-weight: 800; cursor: pointer;
+    }
+    .total-line {
+      display: flex; justify-content: space-between;
+      font-size: 17px; font-weight: 800; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line);
+    }
+    .btn-wa {
+      width: 100%; margin-top: 12px; background: var(--ok); color: #fff;
+      border: none; border-radius: 11px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .btn-rev {
+      width: 100%; margin-top: 8px; background: #d97706; color: #fff;
+      border: none; border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 12px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="h-title">Apni Dhani Bakers</div>
+  <div class="h-sub">Swad Jo Apna Lage • Fresh Cakes & Bakery Order</div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <input type="text" id="qInput" placeholder="Cake, Burger, Pizza, Coffee khojein..." oninput="renderMenu()" />
+    <div id="menuGrid" class="grid"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:15px;font-weight:800;margin-bottom:8px;">Aapka Order Bag</div>
+    <div id="bagList"></div>
+
+    <label>Aapka Naam</label>
+    <input type="text" id="cName" placeholder="Naam likhein" />
+
+    <label>Phone / Address ya Cake Message (Optional)</label>
+    <input type="text" id="cNote" placeholder="Jaise: Happy Birthday • Pickup / Address" />
+
+    <div id="couponCard" class="coupon-box" onclick="revealCoupon()">
+      🎟️ Tap karke Scratch Coupon dekhein
+    </div>
+
+    <div class="total-line">
+      <span>Order Total</span>
+      <span id="bagTotal">₹0</span>
+    </div>
+
+    <button type="button" class="btn-wa" onclick="sendWhatsAppOrder()">📲 WhatsApp Par Order Bhejein</button>
+    <button type="button" class="btn-rev" onclick="openReview()">⭐ Google Review Dein</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDPmO6ZNXYHkP8ZyR2IrBXbefkbZqyhly8",
+    authDomain: "aapni-dhani-bakers.firebaseapp.com",
+    databaseURL: "https://aapni-dhani-bakers-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "aapni-dhani-bakers",
+    storageBucket: "aapni-dhani-bakers.firebasestorage.app",
+    messagingSenderId: "763228977792",
+    appId: "1:763228977792:web:0a9d3cd9722e8d31564465",
+    measurementId: "G-MNJV4S0KP2"
+  };
+
+  const DB_PATH = "apniDhaniBakers/liveStore";
+  const LOCAL_KEY = "adb_shared_catalog_v1";
+
+  let storeData = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null") || {
+    settings: {
+      shopWa: "",
+      couponCode: "SWAD20",
+      couponAmt: 20,
+      reviewUrl: "https://www.google.com/search?q=Apni+Dhani+Bakers+Sawai+Madhopur+reviews"
+    },
+    products: []
+  };
+
+  let bag = [];
+  let selSize = {};
+  let couponOpen = false;
+
+  function parseSizes(raw, basePrice) {
+    if (!raw || !String(raw).trim()) return [{ label: "Regular", price: Number(basePrice) || 0 }];
+    return String(raw).split(",").map((s) => s.trim()).filter(Boolean).map((part, idx) => {
+      const m = idx + 1;
+      const idxColon = part.indexOf(":");
+      if (idxColon !== -1) {
+        const label = part.slice(0, idxColon).trim();
+        const val = parseFloat(part.slice(idxColon + 1).trim());
+        return { label, price: !Number.isNaN(val) && val >= 0 ? val : (Number(basePrice) || 0) * m };
+      }
+      return { label: part, price: (Number(basePrice) || 0) * m };
+    });
+  }
+
+  window.renderMenu = function () {
+    const q = (document.getElementById("qInput").value || "").trim().toLowerCase();
+    const list = (storeData.products || []).filter(
+      (p) => p && p.active !== false && (String(p.name || "").toLowerCase().includes(q) || String(p.category || "").toLowerCase().includes(q))
+    );
+
+    const grid = document.getElementById("menuGrid");
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">Koi item nahi mila.</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map((p) => {
+      const opts = parseSizes(p.sizesRaw, p.price);
+      const activeIdx = Math.min(selSize[p.id] || 0, opts.length - 1);
+      const cur = opts[activeIdx];
+      const outStock = (p.stock ?? 1) <= 0;
+
+      const sizeHtml = opts.length > 1
+        ? `<div class="sizes">${opts.map((o, i) => `<button type="button" class="sz-btn ${i === activeIdx ? "active" : ""}" onclick="pickSize('${p.id}', ${i})">${o.label} • ₹${o.price}</button>`).join("")}</div>`
+        : "";
+
+      return `
+        <div class="p-card">
+          <div>
+            ${p.photo ? `<img src="${p.photo}" class="p-img" alt="${p.name}" />` : ""}
+            <div class="p-name">${p.name}</div>
+            <div class="p-cat">${p.category || ""} ${outStock ? "• Out of Stock" : ""}</div>
+          </div>
+          ${sizeHtml}
+          <div class="p-foot">
+            <div class="p-price">₹${cur.price}</div>
+            <button type="button" class="add-btn" ${outStock ? "disabled" : ""} onclick="addItem('${p.id}')">${outStock ? "Sold" : "+ Add"}</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  };
+
+  window.pickSize = function (id, idx) {
+    selSize[id] = idx;
+    window.renderMenu();
+  };
+
+  window.addItem = function (id) {
+    const p = (storeData.products || []).find((x) => x.id === id);
+    if (!p) return;
+    const opts = parseSizes(p.sizesRaw, p.price);
+    const chosen = opts[Math.min(selSize[p.id] || 0, opts.length - 1)];
+    const key = p.id + "__" + chosen.label;
+    const found = bag.find((x) => x.key === key);
+    if (found) found.qty += 1;
+    else bag.push({ key, name: p.name, size: chosen.label, price: chosen.price, qty: 1 });
+    renderBag();
+  };
+
+  window.changeQty = function (key, d) {
+    const idx = bag.findIndex((x) => x.key === key);
+    if (idx === -1) return;
+    bag[idx].qty += d;
+    if (bag[idx].qty <= 0) bag.splice(idx, 1);
+    renderBag();
+  };
+
+  function renderBag() {
+    const el = document.getElementById("bagList");
+    if (!bag.length) {
+      el.innerHTML = `<div class="empty">Abhi bag khali hai. Upar se item add karein.</div>`;
+      document.getElementById("bagTotal").textContent = "₹0";
+      return;
+    }
+    el.innerHTML = bag.map((x) => `
+      <div class="cart-row">
+        <div>
+          <div style="font-weight:700;font-size:13px;">${x.name} <span style="color:var(--brand);font-size:12px;">(${x.size})</span></div>
+          <div style="font-size:11px;color:var(--muted);">₹${x.price} × ${x.qty} = ₹${x.price * x.qty}</div>
+        </div>
+        <div class="qty-box">
+          <button type="button" class="qty-btn" onclick="changeQty('${x.key}', -1)">−</button>
+          <span style="font-weight:700;min-width:16px;text-align:center;">${x.qty}</span>
+          <button type="button" class="qty-btn" onclick="changeQty('${x.key}', 1)">+</button>
+        </div>
+      </div>
+    `).join("");
+    const tot = bag.reduce((s, x) => s + x.price * x.qty, 0);
+    document.getElementById("bagTotal").textContent = "₹" + tot;
+  }
+
+  window.revealCoupon = function () {
+    couponOpen = true;
+    const code = (storeData.settings && storeData.settings.couponCode) || "SWAD20";
+    const amt = (storeData.settings && storeData.settings.couponAmt) ?? 20;
+    const el = document.getElementById("couponCard");
+    el.style.background = "#dcfce7";
+    el.style.borderColor = "#16a34a";
+    el.style.color = "#14532d";
+    el.textContent = `🎉 Coupon Code: ${code} — ₹${amt} Off Reward!`;
+  };
+
+  window.sendWhatsAppOrder = function () {
+    if (!bag.length) {
+      alert("Order bhejne ke liye pehle item add karein.");
+      return;
+    }
+    const name = (document.getElementById("cName").value || "Customer").trim();
+    const note = (document.getElementById("cNote").value || "").trim();
+    const tot = bag.reduce((s, x) => s + x.price * x.qty, 0);
+    const lines = bag.map((x) => `• ${x.name} (${x.size}) x${x.qty} = ₹${x.price * x.qty}`);
+    const couponText = couponOpen ? `\n🎟️ Applied Coupon: *${storeData.settings.couponCode}* (₹${storeData.settings.couponAmt} Off)` : "";
+
+    const msg =
+      `*Naya Order — Apni Dhani Bakers*\n` +
+      `Naam: *${name}*\n` +
+      (note ? `Note: ${note}\n` : "") +
+      `\n` + lines.join("\n") +
+      `\n\n*Total: ₹${tot}*` +
+      couponText;
+
+    const waNum = ((storeData.settings && storeData.settings.shopWa) || "").replace(/\D/g, "");
+    const url = waNum
+      ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  };
+
+  window.openReview = function () {
+    const rev = (storeData.settings && storeData.settings.reviewUrl) || "https://www.google.com";
+    window.open(rev, "_blank");
+  };
+
+  window.renderMenu();
+  renderBag();
+
+  const hasFirebase = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE_") && FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes("PASTE_"));
+  if (hasFirebase) {
+    const app = initializeApp(FIREBASE_CONFIG);
+    const rtdb = getDatabase(app);
+    const dbRef = ref(rtdb, DB_PATH);
+    onValue(dbRef, (snap) => {
+      if (snap.exists()) {
+        const val = snap.val();
+        storeData = {
+          settings: { ...storeData.settings, ...((val && val.settings) || {}) },
+          products: Array.isArray(val && val.products) ? val.products : []
+        };
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(storeData));
+        window.renderMenu();
+        if (couponOpen) window.revealCoupon();
+      }
+    });
+  }
+</script>
+</body>
+</html>
